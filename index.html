@@ -3,126 +3,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Override // VAL-1402</title>
+    <title>SYSTEM OVERRIDE // TARGET: NATI</title>
     <style>
+        :root {
+            --term-green: #0f0;
+            --term-glow: #0f0;
+            --bg-color: #050505;
+            --alert-red: #ff3333;
+            --love-pink: #ff007f;
+        }
         body {
-            background-color: #0d0d0d;
-            color: #00ff00;
-            font-family: 'Courier New', Courier, monospace;
-            padding: 20px;
-            font-size: 16px;
+            background-color: var(--bg-color);
+            color: var(--term-green);
+            font-family: 'Courier New', monospace;
             margin: 0;
-            overflow-y: auto;
-        }
-        #console {
-            white-space: pre-wrap;
-        }
-        .cursor {
-            display: inline-block;
-            width: 10px;
-            height: 18px;
-            background-color: #00ff00;
-            animation: blink 1s infinite;
-            vertical-align: bottom;
-        }
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-        .error { color: #ff3333; }
-        .success { color: #00ff00; font-weight: bold; }
-        .warning { color: #ffff00; }
-        .final-msg {
-            border: 2px solid #00ff00;
             padding: 20px;
-            margin-top: 20px;
-            text-align: center;
-            display: none;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            text-shadow: 0 0 5px var(--term-glow);
         }
-        button {
-            background-color: #00ff00;
-            color: black;
+        /* Efecto Monitor CRT */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        #terminal {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+
+        .header-bar {
+            border-bottom: 2px solid var(--term-green);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            opacity: 0;
+            animation: fadeIn 0.1s forwards;
+        }
+
+        .warning { color: var(--alert-red); text-shadow: 0 0 5px var(--alert-red); }
+        .highlight { color: #fff; font-weight: bold; }
+        
+        /* Barra de Progreso */
+        .progress-container {
+            border: 2px solid var(--term-green);
+            height: 20px;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+            position: relative;
+        }
+        .progress-bar {
+            background-color: var(--term-green);
+            height: 100%;
+            width: 0%;
+            transition: width 0.2s;
+        }
+
+        /* Modal Final */
+        #access-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid var(--love-pink);
+            padding: 30px;
+            text-align: center;
+            z-index: 10;
+            box-shadow: 0 0 30px var(--love-pink);
+            border-radius: 10px;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        #access-modal h1 {
+            color: var(--love-pink);
+            text-shadow: 0 0 10px var(--love-pink);
+            margin-top: 0;
+        }
+
+        #access-modal p {
+            color: #fff;
+            font-size: 1.1em;
+            line-height: 1.5;
+            text-shadow: none;
+        }
+
+        .btn {
+            background: var(--love-pink);
+            color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 24px;
+            font-size: 16px;
             font-family: 'Courier New', monospace;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 10px;
-            font-size: 16px;
+            margin-top: 15px;
+            border-radius: 5px;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
         }
-        button:hover {
-            background-color: #ccffcc;
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--love-pink);
         }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes blink { 50% { opacity: 0; } }
+        .blink { animation: blink 1s infinite; }
+
     </style>
 </head>
 <body>
-    <div id="console"></div>
-    <div class="cursor"></div>
 
-    <div id="invitation" class="final-msg">
-        <h2>ACCESO ROOT CONCEDIDO</h2>
-        <p>El sistema ha sido comprometido con éxito.</p>
-        <p>Vulnerabilidad explotada: <strong>Cita de San Valentín</strong></p>
-        <p>Fecha de ejecución: 14 de Febrero<br>
-           Hora: 21:00h<br>
-           Target: [NOMBRE DEL RESTAURANTE O LUGAR]</p>
-        <p>¿Aceptas la inyección de código?</p>
-        <button onclick="accept()">[ EJECUTAR YES ]</button>
+    <div id="terminal">
+        <div class="header-bar">
+            <span>TARGET: NATI</span>
+            <span class="blink">STATUS: COMPROMISED</span>
+        </div>
+        <div id="console-output"></div>
+        
+        <div id="progress-box" class="progress-container">
+            <div id="progress-fill" class="progress-bar"></div>
+        </div>
+    </div>
+
+    <div id="access-modal">
+        <h1>❤️ HACKEO COMPLETADO ❤️</h1>
+        <p>He conseguido acceso root a tu agenda.</p>
+        <p><strong>Misión:</strong> Cena de San Valentín<br>
+        <strong>Día:</strong> 14 de Febrero<br>
+        <strong>Lugar:</strong> [PON AQUI EL NOMBRE DEL SITIO]</p>
+        <p>No tienes permisos de administrador para rechazar esta oferta.</p>
+        
+        <a href="https://wa.me/TU_NUMERO?text=Vale%20hacker,%20acepto%20la%20cita%20%3A)" class="btn">ACEPTAR MISIÓN</a>
     </div>
 
     <script>
-        const consoleDiv = document.getElementById('console');
-        const invitationDiv = document.getElementById('invitation');
-        
-        // Aquí puedes personalizar los mensajes del "hackeo"
-        const log = [
-            { text: "Iniciando secuencia de arranque...", delay: 500 },
-            { text: "Conectando al servidor host: HEART_V1.0...", delay: 800 },
-            { text: "[OK] Conexión establecida.", delay: 300 },
-            { text: "Analizando vulnerabilidades...", delay: 1000 },
-            { text: " > Bypass firewall 'SoloAmigos'...", delay: 1500 },
-            { text: " > [EXITO] Firewall desactivado.", delay: 400, type: 'success' },
-            { text: "Intentando inyección SQL en tabla 'Sentimientos'...", delay: 1200 },
-            { text: " > SELECT * FROM prioridades WHERE name = 'TU_NOMBRE';", delay: 600 },
-            { text: " > 1 row affected.", delay: 500 },
-            { text: "Descifrando clave privada...", delay: 2000 },
-            { text: "****************", delay: 200 },
-            { text: "Clave encontrada: TE_QUIERO_MUCHO", delay: 600, type: 'success' },
-            { text: "Escalando privilegios a nivel ADMIN...", delay: 1000 },
-            { text: "¡ALERTA! El sistema está totalmente expuesto.", delay: 800, type: 'warning' },
-            { text: "Cargando payload final: CITA_ROMANTICA.exe...", delay: 1500 },
-            { text: "Ejecución completada.", delay: 500 }
-        ];
+        const output = document.getElementById('console-output');
+        const progressBox = document.getElementById('progress-box');
+        const progressFill = document.getElementById('progress-fill');
+        const modal = document.getElementById('access-modal');
 
-        let index = 0;
+        const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-        function typeLine() {
-            if (index < log.length) {
-                const entry = log[index];
-                const p = document.createElement('div');
-                p.textContent = `root@kali:~$ ${entry.text}`;
-                
-                if (entry.type === 'error') p.className = 'error';
-                else if (entry.type === 'success') p.className = 'success';
-                else if (entry.type === 'warning') p.className = 'warning';
+        function log(text, type = '') {
+            const div = document.createElement('div');
+            div.className = `log-entry ${type}`;
+            div.innerHTML = `> ${text}`;
+            output.appendChild(div);
+            window.scrollTo(0, document.body.scrollHeight);
+        }
 
-                consoleDiv.appendChild(p);
-                window.scrollTo(0, document.body.scrollHeight);
-                
-                index++;
-                setTimeout(typeLine, entry.delay);
-            } else {
-                document.querySelector('.cursor').style.display = 'none';
-                invitationDiv.style.display = 'block';
+        async function runHack() {
+            await pause(800);
+            log("Iniciando escaneo de puertos en TARGET: NATI...", "highlight");
+            await pause(1000);
+            log("Detectado firewall emocional v4.2");
+            await pause(600);
+            log("Intentando bypass con exploit: 'MIRADA_SEDUCTORA.exe'...");
+            await pause(1200);
+            log("Acceso parcial concedido.", "warning");
+            await pause(500);
+            
+            log("Analizando vulnerabilidades...");
+            // Efecto de carga
+            progressBox.style.display = 'block';
+            for (let i = 0; i <= 100; i+=2) {
+                progressFill.style.width = `${i}%`;
+                await pause(30);
             }
+            progressBox.style.display = 'none';
+
+            log("[SUCCESS] Vulnerabilidad encontrada: 'Le gustan los detalles cursis'.", "highlight");
+            await pause(800);
+            log("Inyectando payload de San Valentín...");
+            await pause(1000);
+            log("Descifrando ubicación de la cita...");
+            
+            // Efecto Matrix rápido
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            const tempDiv = document.createElement('div');
+            tempDiv.className = "log-entry warning";
+            output.appendChild(tempDiv);
+            
+            for(let k=0; k<20; k++) {
+                tempDiv.innerText = `> CRACKING: ${Array(10).fill(0).map(()=>chars[Math.floor(Math.random()*chars.length)]).join('')}`;
+                await pause(50);
+            }
+            tempDiv.remove();
+
+            log("UBICACIÓN CONFIRMADA.", "highlight");
+            await pause(500);
+            log("Ejecutando GUI de usuario...");
+            await pause(1000);
+            
+            // Lanzar el modal
+            document.getElementById('terminal').style.filter = "blur(5px)";
+            modal.style.display = 'block';
         }
 
-        function accept() {
-            alert("¡Parche aplicado con éxito! Nos vemos el 14.");
-        }
-
-        // Iniciar al cargar
-        window.onload = typeLine;
+        window.onload = runHack;
     </script>
 </body>
 </html>
