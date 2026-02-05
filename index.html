@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Override // VAL-1402</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            font-size: 16px;
+            margin: 0;
+            overflow-y: auto;
+        }
+        #console {
+            white-space: pre-wrap;
+        }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background-color: #00ff00;
+            animation: blink 1s infinite;
+            vertical-align: bottom;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .error { color: #ff3333; }
+        .success { color: #00ff00; font-weight: bold; }
+        .warning { color: #ffff00; }
+        .final-msg {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+        button {
+            background-color: #00ff00;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #ccffcc;
+        }
+    </style>
+</head>
+<body>
+    <div id="console"></div>
+    <div class="cursor"></div>
+
+    <div id="invitation" class="final-msg">
+        <h2>ACCESO ROOT CONCEDIDO</h2>
+        <p>El sistema ha sido comprometido con éxito.</p>
+        <p>Vulnerabilidad explotada: <strong>Cita de San Valentín</strong></p>
+        <p>Fecha de ejecución: 14 de Febrero<br>
+           Hora: 21:00h<br>
+           Target: [NOMBRE DEL RESTAURANTE O LUGAR]</p>
+        <p>¿Aceptas la inyección de código?</p>
+        <button onclick="accept()">[ EJECUTAR YES ]</button>
+    </div>
+
+    <script>
+        const consoleDiv = document.getElementById('console');
+        const invitationDiv = document.getElementById('invitation');
+        
+        // Aquí puedes personalizar los mensajes del "hackeo"
+        const log = [
+            { text: "Iniciando secuencia de arranque...", delay: 500 },
+            { text: "Conectando al servidor host: HEART_V1.0...", delay: 800 },
+            { text: "[OK] Conexión establecida.", delay: 300 },
+            { text: "Analizando vulnerabilidades...", delay: 1000 },
+            { text: " > Bypass firewall 'SoloAmigos'...", delay: 1500 },
+            { text: " > [EXITO] Firewall desactivado.", delay: 400, type: 'success' },
+            { text: "Intentando inyección SQL en tabla 'Sentimientos'...", delay: 1200 },
+            { text: " > SELECT * FROM prioridades WHERE name = 'TU_NOMBRE';", delay: 600 },
+            { text: " > 1 row affected.", delay: 500 },
+            { text: "Descifrando clave privada...", delay: 2000 },
+            { text: "****************", delay: 200 },
+            { text: "Clave encontrada: TE_QUIERO_MUCHO", delay: 600, type: 'success' },
+            { text: "Escalando privilegios a nivel ADMIN...", delay: 1000 },
+            { text: "¡ALERTA! El sistema está totalmente expuesto.", delay: 800, type: 'warning' },
+            { text: "Cargando payload final: CITA_ROMANTICA.exe...", delay: 1500 },
+            { text: "Ejecución completada.", delay: 500 }
+        ];
+
+        let index = 0;
+
+        function typeLine() {
+            if (index < log.length) {
+                const entry = log[index];
+                const p = document.createElement('div');
+                p.textContent = `root@kali:~$ ${entry.text}`;
+                
+                if (entry.type === 'error') p.className = 'error';
+                else if (entry.type === 'success') p.className = 'success';
+                else if (entry.type === 'warning') p.className = 'warning';
+
+                consoleDiv.appendChild(p);
+                window.scrollTo(0, document.body.scrollHeight);
+                
+                index++;
+                setTimeout(typeLine, entry.delay);
+            } else {
+                document.querySelector('.cursor').style.display = 'none';
+                invitationDiv.style.display = 'block';
+            }
+        }
+
+        function accept() {
+            alert("¡Parche aplicado con éxito! Nos vemos el 14.");
+        }
+
+        // Iniciar al cargar
+        window.onload = typeLine;
+    </script>
+</body>
+</html>
