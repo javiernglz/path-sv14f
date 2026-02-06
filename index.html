@@ -1,232 +1,318 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SYSTEM OVERRIDE // TARGET: NATI</title>
+    <title>SYSTEM DIAGNOSTIC // NATI</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
         :root {
-            --term-green: #0f0;
-            --term-glow: #0f0;
-            --bg-color: #050505;
-            --alert-red: #ff3333;
-            --love-pink: #ff007f;
+            --bg-color: #101010;
+            --kali-green: #00ff41;
+            
+            /* Highlights */
+            --highlight-pink: #ff00ff; 
+            --highlight-cyan: #00ffff;
+            --highlight-red: #ff3333;
+            --highlight-yellow: #ffff00;
         }
+
         body {
             background-color: var(--bg-color);
-            color: var(--term-green);
-            font-family: 'Courier New', monospace;
+            color: var(--kali-green);
+            font-family: 'JetBrains Mono', monospace;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             overflow: hidden;
             height: 100vh;
             display: flex;
-            flex-direction: column;
-            text-shadow: 0 0 5px var(--term-glow);
-        }
-        /* Efecto Monitor CRT */
-        body::before {
-            content: " ";
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            z-index: 2;
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
+            justify-content: center;
+            align-items: center;
         }
 
-        #terminal {
-            width: 100%;
-            max-width: 600px;
-            margin: 0 auto;
-            z-index: 1;
+        /* Glitch Effect Class */
+        .glitch-active {
+            animation: glitch-anim 0.2s infinite;
+            filter: contrast(200%) brightness(150%);
         }
 
-        .header-bar {
-            border-bottom: 2px solid var(--term-green);
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            font-weight: bold;
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
         }
 
-        .log-entry {
-            margin-bottom: 5px;
-            opacity: 0;
-            animation: fadeIn 0.1s forwards;
-        }
-
-        .warning { color: var(--alert-red); text-shadow: 0 0 5px var(--alert-red); }
-        .highlight { color: #fff; font-weight: bold; }
-        
-        /* Barra de Progreso */
-        .progress-container {
-            border: 2px solid var(--term-green);
-            height: 20px;
-            width: 100%;
-            margin-top: 20px;
-            display: none;
-            position: relative;
-        }
-        .progress-bar {
-            background-color: var(--term-green);
-            height: 100%;
-            width: 0%;
-            transition: width 0.2s;
-        }
-
-        /* Modal Final */
-        #access-modal {
-            display: none;
+        /* START SCREEN */
+        #start-screen {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 20, 0, 0.95);
-            border: 2px solid var(--love-pink);
-            padding: 30px;
-            text-align: center;
-            z-index: 10;
-            box-shadow: 0 0 30px var(--love-pink);
-            border-radius: 10px;
-            width: 80%;
-            max-width: 400px;
-        }
-
-        #access-modal h1 {
-            color: var(--love-pink);
-            text-shadow: 0 0 10px var(--love-pink);
-            margin-top: 0;
-        }
-
-        #access-modal p {
-            color: #fff;
-            font-size: 1.1em;
-            line-height: 1.5;
-            text-shadow: none;
-        }
-
-        .btn {
-            background: var(--love-pink);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            font-size: 16px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
-            margin-top: 15px;
-            border-radius: 5px;
-            transition: transform 0.2s;
-            text-decoration: none;
-            display: inline-block;
         }
-        .btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 15px var(--love-pink);
+        .start-text {
+            border: 1px solid var(--kali-green);
+            padding: 15px 30px;
+            animation: blink 1s infinite;
         }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* CONSOLE */
+        #terminal-container {
+            width: 95%;
+            max-width: 900px;
+            height: 85vh;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        #console {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            font-size: 1rem;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        #console::-webkit-scrollbar { display: none; }
+
+        .line { margin-bottom: 2px; display: flex; }
+        .prompt { font-weight: bold; margin-right: 10px; }
+
+        /* Highlights */
+        .kw-pink { color: var(--highlight-pink); font-weight: bold; text-shadow: 0 0 5px var(--highlight-pink); }
+        .kw-cyan { color: var(--highlight-cyan); font-weight: bold; }
+        .kw-red { color: var(--highlight-red); font-weight: bold; }
+        .kw-yellow { color: var(--highlight-yellow); font-weight: bold; }
+        .nmap-header { font-weight: bold; opacity: 0.8; }
+        .matrix-text { opacity: 0.7; font-size: 0.9em; color: #0f0; }
+
+        /* FINAL CARD */
+        #final-card {
+            display: none;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%; max-width: 450px;
+            padding: 30px;
+            background: rgba(0, 10, 0, 0.98);
+            border: 1px solid var(--kali-green);
+            box-shadow: 0 0 50px rgba(0, 255, 65, 0.3);
+            z-index: 100;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #final-card h1 {
+            border-bottom: 2px solid var(--kali-green);
+            padding-bottom: 10px;
+            margin-top: 0;
+            text-align: center;
+            color: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .details p { color: #ccc; margin: 10px 0; }
+        .details strong { color: var(--kali-green); transition: color 0.2s; }
+
+        #error-msg {
+            color: var(--highlight-red);
+            border-left: 3px solid var(--highlight-red);
+            background: rgba(255, 0, 0, 0.1);
+            padding: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            opacity: 0;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn {
+            flex: 1; padding: 15px;
+            background: transparent; border: 1px solid;
+            color: #fff; font-family: inherit; font-weight: bold;
+            cursor: pointer; text-transform: uppercase;
+        }
+        .btn-deny { border-color: var(--highlight-red); color: var(--highlight-red); }
+        .btn-accept { border-color: var(--kali-green); color: var(--kali-green); }
+
+        .cursor { display: inline-block; width: 8px; height: 1.1em; background: var(--kali-green); animation: blink 1s infinite; }
         @keyframes blink { 50% { opacity: 0; } }
-        .blink { animation: blink 1s infinite; }
+        
+        .shake { animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% {transform:translate(-50%,-50%);} 25% {transform:translate(-52%,-50%);} 75% {transform:translate(-48%,-50%);} }
+
+        /* ESTADO DENEGADO (ROJO AGRESIVO) */
+        .denied-state {
+            border-color: var(--highlight-red) !important;
+            box-shadow: 0 0 50px rgba(255, 51, 51, 0.6) !important;
+        }
+        .denied-state h1 { border-color: var(--highlight-red) !important; color: var(--highlight-red) !important; }
+        .denied-state strong { color: var(--highlight-red) !important; }
 
     </style>
 </head>
 <body>
 
-    <div id="terminal">
-        <div class="header-bar">
-            <span>TARGET: NATI</span>
-            <span class="blink">STATUS: COMPROMISED</span>
-        </div>
-        <div id="console-output"></div>
-        
-        <div id="progress-box" class="progress-container">
-            <div id="progress-fill" class="progress-bar"></div>
-        </div>
+    <div id="start-screen">
+        <div class="start-text">[ CLICK TO INITIALIZE ]</div>
     </div>
 
-    <div id="access-modal">
-        <h1>❤️ HACKEO COMPLETADO ❤️</h1>
-        <p>He conseguido acceso root a tu agenda.</p>
-        <p><strong>Misión:</strong> Cena de San Valentín<br>
-        <strong>Día:</strong> 14 de Febrero<br>
-        <strong>Lugar:</strong> [PON AQUI EL NOMBRE DEL SITIO]</p>
-        <p>No tienes permisos de administrador para rechazar esta oferta.</p>
-        
-        <a href="https://wa.me/TU_NUMERO?text=Vale%20hacker,%20acepto%20la%20cita%20%3A)" class="btn">ACEPTAR MISIÓN</a>
+    <div id="terminal-container">
+        <div id="console"></div>
+    </div>
+
+    <div id="final-card">
+        <h1>ACCESS GRANTED</h1>
+        <div class="details">
+            <p><strong>> TARGET:</strong> NATI</p>
+            <p><strong>> MISSION:</strong> VALENTINE_V14</p>
+            <p><strong>> DATE:</strong> 14 FEB 2026 - 21:00h</p>
+            <p><strong>> LOCATION:</strong> <span style="font-family: monospace; color: #666;">DATA_ENCRYPTED [KEY_REQ]</span></p>
+        </div>
+        <div id="error-msg"></div>
+        <div class="btn-group">
+            <button class="btn btn-deny" onclick="deny()">DECLINE</button>
+            <button class="btn btn-accept" onclick="accept()">ACCEPT</button>
+        </div>
     </div>
 
     <script>
-        const output = document.getElementById('console-output');
-        const progressBox = document.getElementById('progress-box');
-        const progressFill = document.getElementById('progress-fill');
-        const modal = document.getElementById('access-modal');
+        const consoleDiv = document.getElementById('console');
+        const startScreen = document.getElementById('start-screen');
+        const finalCard = document.getElementById('final-card');
+        const errorMsg = document.getElementById('error-msg');
+        const body = document.body;
 
-        const pause = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        startScreen.addEventListener('click', () => {
+            const doc = document.documentElement;
+            if(doc.requestFullscreen) doc.requestFullscreen();
+            else if(doc.webkitRequestFullScreen) doc.webkitRequestFullScreen();
+            
+            startScreen.style.display = 'none';
+            runSequence();
+        });
 
-        function log(text, type = '') {
-            const div = document.createElement('div');
-            div.className = `log-entry ${type}`;
-            div.innerHTML = `> ${text}`;
-            output.appendChild(div);
-            window.scrollTo(0, document.body.scrollHeight);
+        const sequence = [
+            { type: 'out', text: "Loading kernel modules...", delay: 200 },
+            { type: 'cmd', text: "connect nati_system_v1.9", delay: 800 },
+            { type: 'out', text: "Resolving host...", delay: 300 },
+            { type: 'out', text: "[OK] Connection established to nati_system_v1.9.", delay: 300 },
+
+            { type: 'cmd', text: "nmap -sV -T4 nati_system_v1.9", delay: 800 },
+            { type: 'out', text: "Starting Nmap 7.94 scan...", delay: 400 },
+            { type: 'out', text: "Scanning...", delay: 1000 },
+            { type: 'out', text: "Not shown: 65532 closed ports", delay: 200 },
+            
+            { type: 'out', text: "PORT    STATE     SERVICE   VERSION", delay: 100, class: "nmap-header" },
+            { type: 'out', text: "22/tcp  FILTERED  ssh       (Firewall: <span class='kw-pink'>Double_Degree_Block</span>)", delay: 300 },
+            { type: 'out', text: "53/tcp  OPEN      planning  Logic_Not_Found (<span class='kw-pink'>Loop</span>)", delay: 300 },
+            { type: 'out', text: "443/tcp OPEN      stress-ng <span class='kw-pink'>Double_Degree_Edition</span> (Overloaded)", delay: 300 },
+            
+            { type: 'out', text: "", delay: 200 },
+            { type: 'out', text: "Nmap done: 1 IP address scanned in 2.03s", delay: 600 },
+
+            { type: 'cmd', text: "analyze_vuln", delay: 800 },
+            { type: 'out', text: "[WARN] Service 'planning' is stuck in infinite loop.", delay: 800 },
+            { type: 'out', text: "[WARN] Critical stress levels detected on Port 443.", delay: 800 },
+            { type: 'out', text: "> CVE Detected: <span class='kw-red'>CVE-2801-CHOCOLATE-BYPASS</span>", delay: 600 },
+
+            { type: 'cmd', text: "inject payload: <span class='kw-yellow'>CHOCOBOM.exe</span>", delay: 1000 },
+            { type: 'out', text: "Uploading payload...", delay: 500 },
+            { type: 'out', text: "Executing exploit...", delay: 500 },
+            { type: 'out', text: "Bypassing stress firewall...", delay: 300 },
+            { type: 'out', text: "ROOT ACCESS GRANTED.", delay: 500 },
+
+            { type: 'cmd', text: "kill -9 Indecision", delay: 800 },
+        ];
+
+        async function typeLine(item) {
+            const line = document.createElement('div');
+            line.className = 'line';
+            let promptHTML = "";
+            if (item.type === 'cmd') promptHTML = `<span class="prompt">root@kali:~$</span> `;
+            
+            const textSpan = document.createElement('span');
+            if (item.class) textSpan.className = item.class;
+            
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+            
+            line.innerHTML = promptHTML;
+            line.appendChild(textSpan);
+            line.appendChild(cursor);
+            consoleDiv.appendChild(line);
+            
+            const oldCursors = document.querySelectorAll('.cursor');
+            if (oldCursors.length > 1) oldCursors[oldCursors.length - 2].style.display = 'none';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+
+            const parts = item.text.split(/(<[^>]*>)/g);
+            const speed = (item.type === 'cmd') ? 40 : 5; 
+
+            for (const part of parts) {
+                if (part.startsWith('<')) {
+                    textSpan.innerHTML += part;
+                } else {
+                    for (let char of part) {
+                        textSpan.innerHTML += char;
+                        await new Promise(r => setTimeout(r, Math.random() * speed + 10));
+                        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+                    }
+                }
+            }
         }
 
-        async function runHack() {
-            await pause(800);
-            log("Iniciando escaneo de puertos en TARGET: NATI...", "highlight");
-            await pause(1000);
-            log("Detectado firewall emocional v4.2");
-            await pause(600);
-            log("Intentando bypass con exploit: 'MIRADA_SEDUCTORA.exe'...");
-            await pause(1200);
-            log("Acceso parcial concedido.", "warning");
-            await pause(500);
-            
-            log("Analizando vulnerabilidades...");
-            // Efecto de carga
-            progressBox.style.display = 'block';
-            for (let i = 0; i <= 100; i+=2) {
-                progressFill.style.width = `${i}%`;
-                await pause(30);
+        async function runMatrixEffect() {
+            for(let i=0; i<60; i++) {
+                const line = document.createElement('div');
+                line.className = 'line matrix-text';
+                const hex = Array(12).fill(0).map(()=>"0123456789ABCDEF"[Math.floor(Math.random()*16)]).join('');
+                line.innerText = `DECRYPTING SECTOR 0x${hex}... [OK]`;
+                consoleDiv.appendChild(line);
+                consoleDiv.scrollTop = consoleDiv.scrollHeight;
+                await new Promise(r => setTimeout(r, 10));
             }
-            progressBox.style.display = 'none';
-
-            log("[SUCCESS] Vulnerabilidad encontrada: 'Le gustan los detalles cursis'.", "highlight");
-            await pause(800);
-            log("Inyectando payload de San Valentín...");
-            await pause(1000);
-            log("Descifrando ubicación de la cita...");
-            
-            // Efecto Matrix rápido
-            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            const tempDiv = document.createElement('div');
-            tempDiv.className = "log-entry warning";
-            output.appendChild(tempDiv);
-            
-            for(let k=0; k<20; k++) {
-                tempDiv.innerText = `> CRACKING: ${Array(10).fill(0).map(()=>chars[Math.floor(Math.random()*chars.length)]).join('')}`;
-                await pause(50);
-            }
-            tempDiv.remove();
-
-            log("UBICACIÓN CONFIRMADA.", "highlight");
-            await pause(500);
-            log("Ejecutando GUI de usuario...");
-            await pause(1000);
-            
-            // Lanzar el modal
-            document.getElementById('terminal').style.filter = "blur(5px)";
-            modal.style.display = 'block';
         }
 
-        window.onload = runHack;
+        async function runSequence() {
+            for (const item of sequence) {
+                await typeLine(item);
+                await new Promise(r => setTimeout(r, item.delay));
+            }
+            await runMatrixEffect();
+            
+            body.classList.add('glitch-active');
+            setTimeout(() => {
+                body.classList.remove('glitch-active');
+                document.getElementById('terminal-container').style.display = 'none';
+                finalCard.style.display = 'block';
+            }, 400);
+        }
+
+        function accept() { 
+            alert("Hacking completed successfully.\n\nNos vemos el 14, guapa 🤍"); 
+        }
+
+        function deny() {
+            errorMsg.innerText = "[!] ERROR: OPTION DISABLED BY ADMINISTRATOR.";
+            errorMsg.style.opacity = '1';
+
+            finalCard.classList.add('denied-state');
+            finalCard.classList.remove('shake');
+            void finalCard.offsetWidth; 
+            finalCard.classList.add('shake');
+            
+            setTimeout(() => {
+                finalCard.classList.remove('denied-state');
+            }, 1000);
+        }
     </script>
 </body>
 </html>
